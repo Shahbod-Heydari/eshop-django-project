@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}
+	Product List
+{% endblock %}
+
+{% block content %}
+    <ul>
+        {% for product in products %}
+        	<li>
+{#                <a href= "{{ product.get_absolute_url }}" style="color: black; text-decoration: none">#}
+{#                    {{ product.name }} : {{ product.price }}#}
+{#                </a>#}
+                <a href= "{{ product.get_absolute_url }}" style="color: black; text-decoration: none">
+                    {{ product.name }} : {{ product.price }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+    <hr>
+    <p>
+    number of products: {{ number_of_products }}
+    </p>
+    <p>
+    average ratings of products: {{ average_website_rating.rating__avg }}
+    </p>
+{% endblock %}
