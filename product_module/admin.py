@@ -8,8 +8,11 @@ class ProductAdmin(admin.ModelAdmin):
         'slug': ['name']
     }
 
-    list_display = ['__str__', 'price','rating','is_active']
+    list_display = ['__str__', 'price','rating','is_active', 'catagory']
     list_filter = ['rating', 'is_active']
     list_editable = ['price','rating','is_active']
 
 admin.site.register(models.Product, ProductAdmin)
+admin.site.register(models.ProductCatagory)
+admin.site.register(models.ProductInformation)
+admin.site.register(models.ProductTags)
