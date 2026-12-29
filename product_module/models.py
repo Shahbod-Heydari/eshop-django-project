@@ -5,48 +5,46 @@ from django.utils.text import slugify
 
 # Create your models here.
 
-class ProductTags(models.Model):
-    name = models.CharField(max_length=100)
+
+
+
+class ProductCategory(models.Model):
+    title = models.CharField(max_length=300, verbose_name="Product Category", db_index=True)
+    url_title = models.CharField(max_length=300, verbose_name="Category in url", db_index=True)
+    is_active = models.BooleanField(verbose_name="Active/Inactive")
+    is_deleted = models.BooleanField(null=True, verbose_name="Deleted/Not Deleted")
 
     def __str__(self):
-        return (
-            f"{self.name} | "
-        )
-
-
-class ProductCatagory(models.Model):
-    name = models.CharField(max_length=300, verbose_name="Product Catagory")
-    url_title = models.CharField(max_length=300, verbose_name="Catagory in url")
-
-    def __str__(self):
-        return self.name
+        return self.title
 
     class Meta:
-        verbose_name = "Each Product Catagory"
-        verbose_name_plural = "All Product Catagories"
+        verbose_name = "Product Category"
+        verbose_name_plural = "All Product Categories"
 
-class ProductInformation(models.Model):
-    color = models.CharField(max_length=100, null=True)
-    size = models.CharField(max_length=100, null=True)
-
-    def __str__(self):
-        return (
-            f"{self.color} | "
-            f"Size: {self.size} | "
-        )
+# class ProductInformation(models.Model):
+#     color = models.CharField(max_length=100, null=True)
+#     size = models.CharField(max_length=100, null=True)
+#
+#     def __str__(self):
+#         return (
+#             f"{self.color} | "
+#             f"Size: {self.size} | "
+#         )
 
 class Product(models.Model):
     name = models.CharField(max_length=100)
-    catagory = models.ForeignKey(ProductCatagory, on_delete=models.CASCADE, null=True, related_name= "products_catagory")
-    information= models.OneToOneField(ProductInformation, on_delete=models.CASCADE, null=True, related_name= "products_information")
-    product_tags = models.ManyToManyField(ProductTags, related_name="products_tags")
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    description = models.CharField(max_length=500, null=True)
-    rating = models.IntegerField(validators=[MinValueValidator(0), MaxValueValidator(5)], null=True)
-    is_active = models.BooleanField(default=False)
-    is_deleted = models.BooleanField(null=True)
-    color = models.CharField(max_length=100, null=True)
-    slug = models.SlugField(default="", null=False, db_index=True)
+    # catagory = models.ForeignKey(ProductCatagory, on_delete=models.CASCADE, null=True, related_name= "products_catagory")
+    category = models.ManyToManyField(ProductCategory, related_name="product_categories", verbose_name="Categories")
+    # information= models.OneToOneField(ProductInformation, on_delete=models.CASCADE, null=True, related_name= "Specific Information")
+    # product_tags = models.ManyToManyField(ProductTags, related_name="products_tags")
+    price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Current Price")
+    short_description = models.CharField(max_length=500, null=True, verbose_name="Short Description", db_index=True)
+    description = models.TextField(null=True, verbose_name="Main Description", db_index=True)
+    # rating = models.IntegerField(validators=[MinValueValidator(0), MaxValueValidator(5)], null=True, verbose_name="Costumer Rating")
+    is_active = models.BooleanField(default=False, verbose_name="Active/Inactive")
+    is_deleted = models.BooleanField(null=True, verbose_name="Deleted/Not Deleted")
+    color = models.CharField(max_length=100, null=True, verbose_name="Color")
+    slug = models.SlugField(default="", null=False, db_index=True, max_length=200, unique=True)
 
     # def get_absolute_url(self):
     #     return reverse('product_detail', args=[self.id])
@@ -68,5 +66,19 @@ class Product(models.Model):
         )
 
     class Meta:
-        verbose_name = "Each Product"
+        verbose_name = "Product"
         verbose_name_plural = "All Products"
+
+
+class ProductTags(models.Model):
+    caption = models.CharField(max_length=100, db_index=True)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="product_tags", verbose_name="Product tag", null=True)
+
+    def __str__(self):
+        return (
+            f"{self.caption} | "
+        )
+
+    class Meta:
+        verbose_name = "Product Tag"
+        verbose_name_plural = "All Product Tags"
